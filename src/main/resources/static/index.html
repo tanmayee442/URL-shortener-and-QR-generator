@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>URL Shortener</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 350px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input:focus {
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #667eea;
+            border: none;
+            color: white;
+            font-size: 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #5a67d8;
+        }
+
+        #resultContainer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        #result {
+            word-break: break-all;
+        }
+
+        #resultContainer button {
+            width: auto;
+            padding: 6px 10px;
+            font-size: 14px;
+        }
+
+        a {
+            color: #667eea;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        #qr {
+            margin-top: 15px;
+        }
+
+        #copyMsg {
+            color: green;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>🔗 URL Shortener</h2>
+
+    <input type="text" id="url" placeholder="Enter your long URL">
+    <input type="text" id="custom" placeholder="Custom code (optional)">
+
+    <button onclick="shorten()">Shorten URL</button>
+
+    <div id="resultContainer">
+        <span id="result"></span>
+        <button onclick="copyUrl()">📋</button>
+    </div>
+
+    <div id="qr"></div>
+
+    <p id="copyMsg"></p>
+</div>
+
+<script>
+const BASE_URL = "http://10.227.100.149:8081"; 
+
+function shorten() {
+    let url = document.getElementById("url").value.trim();
+    let custom = document.getElementById("custom").value.trim();
+
+    if (url === "") {
+        alert("Enter a URL");
+        return;
+    }
+
+    let api = BASE_URL + "/shorten?url=" + encodeURIComponent(url);
+
+    if (custom !== "") {
+        api += "&custom=" + encodeURIComponent(custom);
+    }
+
+    fetch(api, { method: "POST" })
+        .then(res => res.text())
+        .then(data => {
+
+            // show short URL
+            document.getElementById("result").innerHTML =
+                "<a href='" + data + "' target='_blank'>" + data + "</a>";
+
+            // extract code
+            let code = data.replace(BASE_URL + "/", "");
+
+            console.log("QR code:", code);
+
+            // show QR
+            document.getElementById("qr").innerHTML =
+                "<img src='" + BASE_URL + "/qr/" + code + "' width='150' />";
+
+            document.getElementById("copyMsg").innerText = "";
+        })
+        .catch(err => {
+            console.error(err);
+            alert("Something went wrong");
+        });
+}
+
+function copyUrl() {
+    let link = document.querySelector("#result a");
+
+    if (!link) {
+        alert("Nothing to copy!");
+        return;
+    }
+
+    let text = link.href;
+
+    // fallback method (works everywhere)
+    let tempInput = document.createElement("input");
+    tempInput.value = text;
+    document.body.appendChild(tempInput);
+    tempInput.select();
+    document.execCommand("copy");
+    document.body.removeChild(tempInput);
+
+    document.getElementById("copyMsg").innerText = "Copied!";
+}
+</script>
+
+</body>
+</html>
